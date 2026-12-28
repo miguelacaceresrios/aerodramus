@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "repo": "/home/ana/tienda",
+      "id": "8aaeb3cd4a3b",
+      "fingerprint": "2cde1d46a888",
+      "rule": "sql-password",
+      "severity": "critical",
+      "file": "appsettings.json",
+      "line": 3,
+      "title": "Contraseña de SQL Server en un connection string",
+      "key": "ConnectionStrings:Db",
+      "redacted": "Zx****",
+      "snippet": "\"Db\": \"Server=db.prod.internal;Database=x;User Id=sa;Password=Zx****\"",
+      "fix": "Sacá la contraseña del archivo. En desarrollo: `dotnet user-secrets set \"ConnectionStrings:Db\" \"\u003cconnection string\u003e\"`. En producción: la variable de entorno `ConnectionStrings__Db` o un secreto en Azure Key Vault. En Azure, mejor sin contraseña: Managed Identity (`Authentication=Active Directory Default`). Si ya estuvo en un commit, cambiala.",
+      "status": "pending",
+      "firstSeen": "2026-12-28T20:52:04Z",
+      "lastSeen": "2026-12-28T20:52:04Z",
+      "changed": "2026-12-28T20:52:04Z"
+    }
+  ]
+}

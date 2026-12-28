@@ -1,0 +1,35 @@
+name: Release
+
+# git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: El tag coincide con la versión del programa
+        run: |
+          version=$(sed -nE 's/^\tversion +(= )"(.*)"$/\2/p' main.go)
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "el tag es $GITHUB_REF_NAME y main.go dice $version"; exit 1; }
+      - run: go test ./...
+      - name: Compilar
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          mkdir dist
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o dist/aerodramus.exe .
+          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/aerodramus-linux-amd64 .
+          GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/aerodramus-darwin-arm64 .
+          cd dist && sha256sum * > SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
